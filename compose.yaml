@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      ENABLE_CRASH: "1"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; r = urlopen('http://127.0.0.1:8080/healthz', timeout=2); assert r.status == 200"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  test:
+    build: .
+    command: ["python", "-m", "unittest", "-v"]
+    environment:
+      ENABLE_CRASH: "0"
+    profiles: ["test"]
