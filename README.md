@@ -47,6 +47,38 @@ command after a few seconds and confirm the restart count increased and the
 container is running. This directly demonstrates a process crash; an unhealthy
 health check alone does not cause the restart.
 
+## Operational Runbook and Alerting
+
+### Alert: Unexpected container restarts
+
+Recommended alert rule: trigger an alert when the container restarts more than
+3 times within 5 minutes. This is a recommended threshold only; no monitoring
+or alerting infrastructure or alert rule is configured by this project.
+Repeated restarts may indicate application crashes or other service
+instability.
+
+Investigate with Docker Compose:
+
+```sh
+docker compose ps
+docker inspect "$(docker compose ps -q app)" --format 'restarts={{.RestartCount}} status={{.State.Status}}'
+make logs
+```
+
+Review the logs around each restart and correlate them with the restart count
+and container status to identify the cause.
+
+### Runbook: Service unavailable
+
+1. Check the container status with `docker compose ps`.
+2. Inspect service output with `make logs`.
+3. Check the health endpoint with `curl http://localhost:8080/healthz`.
+4. If the container is stopped, start it with `make up`.
+5. If it is repeatedly crashing, inspect the logs and investigate the
+   underlying cause before attempting recovery.
+6. After recovery, verify that `curl http://localhost:8080/healthz` returns
+   HTTP 200.
+
 ## Shutdown and design
 
 Run `docker compose stop` (or `make down`) to stop the service. Python receives
